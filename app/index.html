@@ -27,6 +27,16 @@
         <p class="small">Contract <a id="contract-link" target="_blank" rel="noopener"></a> on GenLayer studionet.</p>
       </section>
 
+
+      <section>
+        <div class="list-head">
+          <h2>Bounties</h2>
+          <label class="small"><input type="checkbox" id="only-open" /> open only</label>
+          <button id="refresh" class="ghost">Refresh</button>
+        </div>
+        <div id="bounties"><p class="small">Loading bounties from studionet…</p></div>
+      </section>
+
       <section class="panel" id="create-panel">
         <h2>Post a bounty</h2>
         <form id="create-form">
@@ -42,15 +52,6 @@
           <button type="submit">Lock GEN &amp; post</button>
           <div class="status" id="create-status"></div>
         </form>
-      </section>
-
-      <section>
-        <div class="list-head">
-          <h2>Bounties</h2>
-          <label class="small"><input type="checkbox" id="only-open" /> open only</label>
-          <button id="refresh" class="ghost">Refresh</button>
-        </div>
-        <div id="bounties"><p class="small">Loading bounties from studionet…</p></div>
       </section>
     </main>
 
