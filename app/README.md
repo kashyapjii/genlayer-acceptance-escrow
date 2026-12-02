@@ -85,7 +85,7 @@ npm run e2e
 
 ## Deploy
 
-`.github/workflows/pages.yml` builds `app/` and publishes it to GitHub Pages on every push to `main`.
+`.github/workflows/pages.yml` builds `app/` on every push to `main` and publishes `app/dist` to the `gh-pages` branch, which GitHub Pages serves.
 The build uses relative asset paths, so it works under any Pages sub-path.
 
 ## Limits

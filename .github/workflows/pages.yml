@@ -1,16 +1,15 @@
 name: Deploy bounty board to GitHub Pages
+# Builds app/ and publishes app/dist to the gh-pages branch (Pages source: gh-pages, /).
 on:
   push:
     branches: [main]
     paths: ["app/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 concurrency: { group: pages, cancel-in-progress: true }
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: app } }
     steps:
@@ -18,13 +17,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
       - run: npm ci
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: app/dist }
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
-    steps:
-      - id: d
-        uses: actions/deploy-pages@v4
+      - run: npm run build && touch dist/.nojekyll
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: app/dist
+          publish_branch: gh-pages
+          force_orphan: true
