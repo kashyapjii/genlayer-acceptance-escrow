@@ -56,6 +56,12 @@ Time uses the transaction clock (`datetime.now(timezone.utc)`), which is identic
 | `withdraw()` | write | sends your credited GEN to you |
 | `get_bounty`, `get_open_bounties`, `get_attempt(bounty_id, worker)`, `get_credit(account)` | view | |
 
+## Live deployment (GenLayer Studio network)
+
+- Contract: [`0x3957c1Ca1e04A543c25ddee1f1C08cDB337f5458`](https://explorer-studio.genlayer.com/address/0x3957c1Ca1e04A543c25ddee1f1C08cDB337f5458) · [open in Studio](https://studio.genlayer.com/?import-contract=0x3957c1Ca1e04A543c25ddee1f1C08cDB337f5458)
+- End-to-end run: bounty `0` was created with 1 GEN and three criteria for "a README for an AI-judged escrow contract". A second account submitted this repo's own README URL. Validators reached **MAJORITY_AGREE**, all three criteria were judged met, the bounty moved to `paid`, and 1 GEN was credited to the worker
+  (submit tx [`0xecc1c45d…`](https://explorer-studio.genlayer.com/tx/0xecc1c45dc322dc86cca2b210ee59098f37d866145262e6154e67139bf7616a4d)).
+
 ## Try it in GenLayer Studio
 
 1. Open <https://studio.genlayer.com>, create a new contract, paste `contracts/acceptance_escrow.py`, deploy (no constructor args).
