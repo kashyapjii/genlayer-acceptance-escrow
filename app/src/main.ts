@@ -74,7 +74,8 @@ async function renderWallet() {
       <button id="wd" ${credit > 0n ? "" : "disabled"}>Withdraw ${credit > 0n ? E.fmtGen(credit) : ""}</button>
       ${mode === "demo" ? `<button id="fund" class="ghost">Top up test GEN</button>` : ""}
       <button id="out" class="ghost">Disconnect</button>
-    </div><div class="status" id="wallet-status"></div>`;
+    </div><div class="status" id="wallet-status"></div>
+    <span class="small">Withdrawn GEN reaches your balance when the tx finalizes (a few minutes on studionet).</span>`;
   $("#out").onclick = () => { me = ""; writer = null; mode = ""; renderWallet(); loadBounties(); };
   if (mode === "demo") $("#fund").onclick = async () => { await fundDemo(me); renderWallet(); };
   $("#wd").onclick = () =>

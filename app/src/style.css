@@ -20,7 +20,7 @@ label { display: grid; gap: 4px; font-size: .9rem; }
 input, textarea { background: #0f1218; color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; }
 .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
 button { background: var(--acc); color: white; border: 0; border-radius: 8px; padding: 9px 14px; font: inherit; font-weight: 600; cursor: pointer; }
-button:disabled { opacity: .5; cursor: wait; }
+button:disabled { background: #2a303c; color: #7d8699; cursor: not-allowed; }
 button.ghost { background: transparent; border: 1px solid var(--line); color: var(--fg); }
 .wallet { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; min-width: 280px; display: grid; gap: 8px; font-size: .9rem; }
 .wallet .btns { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -46,4 +46,3 @@ button.ghost { background: transparent; border: 1px solid var(--line); color: va
 .status.err { color: var(--bad); } .status.ok { color: var(--ok); }
 footer { text-align: center; padding: 24px; }
 .list-head label { display: flex; align-items: center; gap: 6px; }
-#create-panel { order: 0; }

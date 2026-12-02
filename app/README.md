@@ -9,6 +9,8 @@ spec and up to 8 plain-language acceptance criteria. A worker submits a public l
 GenLayer Intelligent Contract fetches that page, every validator judges it against each criterion with an
 LLM, and the reward is released only if the validators agree that **all** criteria are met.
 
+![Bounty board with validator verdicts](docs/board.webp)
+
 ## Use case
 
 Freelance and community bounties (docs, copywriting, design write-ups, research notes, landing pages) are
@@ -43,6 +45,26 @@ back in charge of the money. GenLayer makes that judgement part of consensus:
 
 There is no separate "evaluate" method: submitting *is* the evaluation, so the verdict lands in the same
 transaction that the worker signs.
+
+## Verified on studionet
+
+One full cycle was run through the live app's UI (demo account, test GEN):
+
+| Step | Transaction |
+|---|---|
+| Post bounty #3 (0.05 GEN, 2 criteria) | [`0x6faadbac…6a47a`](https://explorer-studio.genlayer.com/tx/0x6faadbacd1eabd5851d28c2641fcb3876bfc26e86f6a6b4bd4380aa84196a47a) |
+| Submit + AI evaluation on bounty #1 → PASSED, 3/3 criteria, paid | [`0x79867145…3bca6ce`](https://explorer-studio.genlayer.com/tx/0x79867145c213c028c8445375c80ca49deef36a6cd6420a3a47768725b3bca6ce) |
+| Withdraw 1 GEN (external transfer on finalization) | [`0xae7859c5…27eee9`](https://explorer-studio.genlayer.com/tx/0xae7859c52bfc78df9cb43e2006af95fd905cb76b0bc69a73af66272f1e27eee9) |
+
+And one through `scripts/e2e.ts` (same `src/escrow.ts` code path):
+
+| Step | Transaction |
+|---|---|
+| Create bounty #2 (0.1 GEN, 3 criteria) | [`0x5f224a8d…95231c`](https://explorer-studio.genlayer.com/tx/0x5f224a8db9ebbd4113c5c5d31cd09e9a37be9c752d14fccf462316f0b195231c) |
+| Submit this README → PASSED, 3/3 criteria, paid | [`0x6564fdfc…d11e60`](https://explorer-studio.genlayer.com/tx/0x6564fdfc88b4c4c57b09982224f04296871ed52a202fd22ba0c620b2f8d11e60) |
+| Withdraw 1.1 GEN | [`0xf3188111…a345a3`](https://explorer-studio.genlayer.com/tx/0xf3188111ec8b7dbc509c0d722d26c49db2077a1c74139cc0c34825b217a345a3) |
+
+![Post a bounty form](docs/post-form.webp)
 
 ## Architecture
 
