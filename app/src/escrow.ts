@@ -79,7 +79,7 @@ export async function getOpenBountyIds(c: Client): Promise<string[]> {
 
 /**
  * The contract exposes get_bounty(id) with sequential ids but no counter view,
- * so we walk ids from 0 until the contract answers "Unknown bounty".
+ * so we walk ids from 0 until get_bounty reverts ("Unknown bounty").
  */
 export async function listBounties(c: Client, max = 200): Promise<Bounty[]> {
   const out: Bounty[] = [];
@@ -87,7 +87,10 @@ export async function listBounties(c: Client, max = 200): Promise<Bounty[]> {
     try {
       out.push(await getBounty(c, String(i)));
     } catch (e) {
-      if (String((e as Error)?.message ?? e).includes("Unknown bounty")) break;
+      // Past the last id the call reverts with "Unknown bounty"; studionet's
+      // gen_call surfaces that as a generic "execution failed".
+      const m = String((e as any)?.details ?? "") + String((e as Error)?.message ?? e);
+      if (/Unknown bounty|execution failed/i.test(m)) break;
       throw e;
     }
   }

@@ -135,7 +135,11 @@ async function loadBounties() {
     ? await Promise.all(shown.map((b) => E.getAttempt(reader, b.id, me).catch(() => null)))
     : shown.map(() => null);
 
-  box.innerHTML = shown.map((b, i) => card(b, attempts[i], now)).join("");
+  // For paid bounties also show the winning submission's per-criterion verdict.
+  const winning = await Promise.all(
+    shown.map((b) => (b.status === "paid" && b.winner ? E.getAttempt(reader, b.id, b.winner).catch(() => null) : null)),
+  );
+  box.innerHTML = shown.map((b, i) => card(b, attempts[i], winning[i], now)).join("");
   shown.forEach((b) => {
     const sub = document.getElementById(`sub-${b.id}`);
     if (sub)
@@ -149,10 +153,11 @@ async function loadBounties() {
   });
 }
 
-function card(b: E.Bounty, att: E.Attempt | null, now: number) {
+function card(b: E.Bounty, att: E.Attempt | null, win: E.Attempt | null, now: number) {
   const expired = b.status === "open" && now > b.deadline;
   const pill = expired ? `<span class="pill expired">expired</span>` : `<span class="pill ${b.status}">${b.status}</span>`;
-  const j = att?.last_judgement;
+  const mine = !!att?.last_judgement;
+  const j = att?.last_judgement ?? win?.last_judgement ?? null;
   const crit = b.criteria
     .map((c, i) => {
       const m = j ? (j.met[i] ? `<span class="mark y">✓</span>` : `<span class="mark n">✗</span>`) : `<span class="mark q">•</span>`;
@@ -183,7 +188,8 @@ function card(b: E.Bounty, att: E.Attempt | null, now: number) {
       <span>Max ${b.max_attempts} attempts / worker</span></div>
     <p>${esc(b.spec)}</p>
     <ul class="crit">${crit}</ul>
-    ${j ? `<div class="verdict ${j.passed ? "pass" : "fail"}"><b>Your last verdict: ${j.passed ? "PASSED" : "NOT ACCEPTED"}</b> — ${esc(j.summary)}</div>` : ""}
+    ${j && mine ? `<div class="verdict ${j.passed ? "pass" : "fail"}"><b>Your last verdict: ${j.passed ? "PASSED" : "NOT ACCEPTED"}</b> — ${esc(j.summary)}</div>` : ""}
+    ${j && !mine ? `<div class="small">✓/✗ = validators' verdict on the winning submission</div>` : ""}
     ${b.status === "paid" ? `<div class="verdict pass"><b>Paid to <span class="mono">${short(b.winner)}</span></b> for
         <a href="${esc(b.winning_url)}" target="_blank" rel="noopener">this submission</a>. Validators: ${esc(b.verdict)}</div>` : ""}
     ${actions}
