@@ -7,6 +7,10 @@ against **each criterion**, and — only if GenLayer validators reach consensus 
 *every* criterion is met — credits the reward to the worker. No arbiter, no multisig,
 no off-chain oracle.
 
+> **Try the app: [GenLayer Bounty Board](https://kashyapjii.github.io/genlayer-acceptance-escrow/)**, a web app on top of this
+> contract to post bounties, submit work, see the validators' per-criterion verdict and withdraw the reward.
+> Source and docs in [`app/`](app/README.md).
+
 Contract: [`contracts/acceptance_escrow.py`](contracts/acceptance_escrow.py) (`AcceptanceEscrow`)
 
 ## Why this needs GenLayer

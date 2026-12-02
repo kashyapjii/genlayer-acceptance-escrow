@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GenLayer Bounty Board — AI-judged escrow</title>
+    <meta name="description" content="Post GEN bounties with acceptance criteria. GenLayer validators read the submitted work and pay out only if every criterion is met." />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <h1>GenLayer Bounty Board</h1>
+        <p class="tag">Lock GEN, write acceptance criteria, let AI validators decide. Payout only when <b>every</b> criterion is met.</p>
+      </div>
+      <div id="wallet" class="wallet"></div>
+    </header>
+
+    <main>
+      <section class="panel" id="how">
+        <ol>
+          <li><b>Post</b> a bounty: spec, 1–8 acceptance criteria, reward, deadline.</li>
+          <li><b>Submit</b> a public https link to your work. Submitting triggers the evaluation: the contract fetches the page and each GenLayer validator judges it with an LLM.</li>
+          <li><b>Consensus</b>: the verdict stands only if validators agree on pass/fail. You see per-criterion feedback.</li>
+          <li><b>Claim</b>: winners withdraw the reward; after the deadline the poster can reclaim an unclaimed bounty.</li>
+        </ol>
+        <p class="small">Contract <a id="contract-link" target="_blank" rel="noopener"></a> on GenLayer studionet.</p>
+      </section>
+
+      <section class="panel" id="create-panel">
+        <h2>Post a bounty</h2>
+        <form id="create-form">
+          <label>Title <input name="title" maxlength="120" required placeholder="Landing page copy for a DeFi app" /></label>
+          <label>Spec <textarea name="spec" rows="3" maxlength="2000" required placeholder="What should be delivered?"></textarea></label>
+          <label>Acceptance criteria <span class="small">(one per line, 1–8, max 300 chars each)</span>
+            <textarea name="criteria" rows="4" required placeholder="Mentions the product name in the headline&#10;Has a call to action&#10;Under 200 words"></textarea></label>
+          <div class="row">
+            <label>Reward (GEN) <input name="reward" type="number" min="0.0001" step="any" value="0.1" required /></label>
+            <label>Duration (hours, ≥1) <input name="hours" type="number" min="1" step="1" value="168" required /></label>
+            <label>Attempts per worker (1–10) <input name="attempts" type="number" min="1" max="10" value="3" required /></label>
+          </div>
+          <button type="submit">Lock GEN &amp; post</button>
+          <div class="status" id="create-status"></div>
+        </form>
+      </section>
+
+      <section>
+        <div class="list-head">
+          <h2>Bounties</h2>
+          <label class="small"><input type="checkbox" id="only-open" /> open only</label>
+          <button id="refresh" class="ghost">Refresh</button>
+        </div>
+        <div id="bounties"><p class="small">Loading bounties from studionet…</p></div>
+      </section>
+    </main>
+
+    <footer class="small">
+      Built on <a href="https://genlayer.com" target="_blank" rel="noopener">GenLayer</a> ·
+      <a href="https://github.com/kashyapjii/genlayer-acceptance-escrow" target="_blank" rel="noopener">source</a> · studionet test GEN only
+    </footer>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
