@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "e2e": "tsx scripts/e2e.ts"
+    "e2e": "tsx scripts/e2e.ts",
+    "test": "tsx --test test/settlement.test.ts"
   },
   "dependencies": {
     "genlayer-js": "^2.2.0",

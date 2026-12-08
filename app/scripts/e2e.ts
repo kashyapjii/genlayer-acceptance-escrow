@@ -3,6 +3,10 @@
 //
 //   POSTER_KEY_FILE=... WORKER_KEY_FILE=... DELIVERABLE_URL=https://... npm run e2e
 //
+// Every step waits for FINALIZED and checks consensus agreement + FINISHED_WITH_RETURN
+// (src/settlement.ts); the script stops at the first step that did not settle.
+// The deliverable page must contain the worker's claim token (printed below).
+//
 // Key files hold throwaway studionet private keys (never commit them).
 import { readFileSync, writeFileSync } from "node:fs";
 import { createClient, createAccount } from "genlayer-js";
@@ -48,15 +52,19 @@ async function main() {
     maxAttempts: 3,
     rewardWei: 10n ** 17n, // 0.1 GEN
   }, (h) => console.log("create tx", h));
-  log.create = { hash: c.hash, ok: c.ok };
+  log.create = { hash: c.hash, ok: c.ok, settlement: c.settlement };
+  if (!c.ok) throw new Error(`create did not settle: ${c.settlement.reason}`);
   const after = await E.getOpenBountyIds(reader);
   const id = after.filter((x) => !before.includes(x)).pop() ?? after[after.length - 1];
   log.bountyId = id;
   console.log("bounty", id, await E.getBounty(reader, id));
+  log.claimToken = await E.getClaimToken(reader, id, worker.address);
+  console.log("worker claim token (must appear on the deliverable page):", log.claimToken);
   save();
 
   const s = await E.submitWork(asWorker, id, url, (h) => console.log("submit tx", h));
-  log.submit = { hash: s.hash, ok: s.ok };
+  log.submit = { hash: s.hash, ok: s.ok, settlement: s.settlement };
+  if (!s.ok) throw new Error(`submit did not settle: ${s.settlement.reason}`);
   const att = await E.getAttempt(reader, id, worker.address);
   const b = await E.getBounty(reader, id);
   log.judgement = att.last_judgement;
@@ -68,7 +76,8 @@ async function main() {
   log.creditBefore = credit;
   if (credit > 0n) {
     const w = await E.withdraw(asWorker, (h) => console.log("withdraw tx", h));
-    log.withdraw = { hash: w.hash, ok: w.ok, exec: (w.receipt as any)?.txExecutionResultName };
+    log.withdraw = { hash: w.hash, ok: w.ok, settlement: w.settlement };
+    if (!w.ok) throw new Error(`withdraw did not settle: ${w.settlement.reason}`);
     log.creditAfter = await E.getCredit(reader, worker.address);
   }
   save();

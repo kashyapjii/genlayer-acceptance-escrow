@@ -37,7 +37,7 @@ back in charge of the money. GenLayer makes that judgement part of consensus:
 | Step | In the app | Contract method |
 |---|---|---|
 | Post | Title, spec, 1–8 criteria, reward, duration, attempts per worker | `create_bounty` (payable) |
-| Submit + evaluate | Paste an https link, press **Submit & evaluate**; validators judge it in that transaction | `submit` |
+| Submit + evaluate | Put your claim token (shown on the card) on your page, paste its https link, press **Submit & evaluate**; validators check the token and judge it in that transaction | `get_claim_token`, `submit` |
 | See the verdict | ✓/✗ per criterion and the validators' summary on the card | `get_attempt`, `get_bounty` |
 | Claim | **Withdraw** the credited reward (pull payout) | `get_credit`, `withdraw` |
 | Refund | After the deadline, the poster can **Reclaim** an unclaimed bounty, then withdraw | `reclaim`, `withdraw` |
@@ -77,7 +77,10 @@ Browser (static Vite + TypeScript app on GitHub Pages)
 ```
 
 - `src/escrow.ts` — typed wrapper over the contract (reads, writes, fee estimate, waiting for the
-  `ACCEPTED` receipt). The UI and the scripted end-to-end run both use it.
+  **`FINALIZED`** receipt). The UI and the scripted end-to-end run both use it.
+- `src/settlement.ts` — decides success: status `FINALIZED`, consensus `MAJORITY_AGREE`/`AGREE`, execution
+  `FINISHED_WITH_RETURN`. Anything else (including `ACCEPTED`) is shown as "Not settled" with the reason.
+  Unit-tested in `test/settlement.test.ts` (`npm test`).
 - `src/main.ts` — the UI: wallet, bounty list with verdicts, create / submit / reclaim / withdraw.
 - `scripts/e2e.ts` — scripted create → submit/evaluate → withdraw cycle through `src/escrow.ts`.
 - No backend. Everything lives in the contract.
@@ -92,12 +95,14 @@ cd genlayer-acceptance-escrow/app
 npm install
 npm run dev        # open the printed http://localhost:5173 URL
 npm run build      # static build in app/dist
+npm test           # settlement helper unit tests
 ```
 
 In the app, choose **MetaMask** (it adds/switches to the GenLayer Studio network) or **Demo account**
 (a throwaway studionet key stored in your browser and funded with test GEN through the Studio faucet RPC).
 
-Scripted cycle with your own throwaway studionet keys:
+Scripted cycle with your own throwaway studionet keys (the deliverable page must contain the worker's
+claim token, which the script prints; each step must finalize with agreeing consensus or the script stops):
 
 ```bash
 POSTER_KEY_FILE=poster.key WORKER_KEY_FILE=worker.key \
@@ -113,7 +118,10 @@ The build uses relative asset paths, so it works under any Pages sub-path.
 ## Limits
 
 - Studionet only, test GEN only. The contract address is set in `src/escrow.ts`.
-- Evaluation takes a few minutes, since several validators fetch the page and run an LLM.
+- Evaluation takes a few minutes, since several validators fetch the page and run an LLM; success is only
+  shown after the transaction is finalized.
+- The deployed contract above predates the claim-token change; the token hint appears once the app points
+  at a redeployed contract.
 - The deliverable must be a public https page with readable text (pages under 40 characters are rejected).
 - The minimum bounty duration is 1 hour, so a refund cannot be shown instantly.
 

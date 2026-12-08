@@ -3,7 +3,7 @@
 // (scripts/e2e.ts), so the scripted cycle exercises the same code path.
 import { createClient } from "genlayer-js";
 import { studionet } from "genlayer-js/chains";
-import { TransactionStatus } from "genlayer-js/types";
+import { settlementOutcome, type Settlement } from "./settlement";
 
 export const CONTRACT_ADDRESS =
   "0x3957c1Ca1e04A543c25ddee1f1C08cDB337f5458" as const;
@@ -108,6 +108,15 @@ export async function getAttempt(c: Client, id: string, worker: string): Promise
   };
 }
 
+/**
+ * Token the worker must publish verbatim on their deliverable page. It is derived from
+ * the contract, bounty id and worker address, and checked by leader and validators
+ * before the LLM runs, so someone else's page cannot win the bounty.
+ */
+export async function getClaimToken(c: Client, id: string, worker: string): Promise<string> {
+  return String(await read(c, "get_claim_token", [id, worker]));
+}
+
 export async function getCredit(c: Client, account: string): Promise<bigint> {
   return BigInt((await read(c, "get_credit", [account])) as any);
 }
@@ -116,7 +125,9 @@ export async function getCredit(c: Client, account: string): Promise<bigint> {
 export interface WriteResult {
   hash: Hex;
   receipt: any;
-  ok: boolean; // execution finished without a contract error
+  /** true only when FINALIZED, validators agreed, and execution FINISHED_WITH_RETURN */
+  ok: boolean;
+  settlement: Settlement;
 }
 
 async function write(
@@ -140,15 +151,18 @@ async function write(
     ...(fees ? { fees: { distribution: fees.distribution, feeValue: fees.feeValue } } : {}),
   })) as Hex;
   onHash?.(hash);
-  // LLM judgement + validator consensus can take a few minutes.
+  // Wait for FINALIZED, not ACCEPTED: an accepted tx can still be appealed and
+  // flipped, so success (a payout, a refund, a withdrawal) is only reported once
+  // the decision is final. LLM judgement + consensus + the finality window can
+  // take a while, so poll for up to ~30 minutes.
   const receipt = await c.waitForTransactionReceipt({
     hash: hash as any,
-    status: TransactionStatus.ACCEPTED,
+    waitUntil: "finalized",
     interval: 5000,
-    retries: 120,
+    retries: 360,
   });
-  const exec = (receipt as any)?.txExecutionResultName;
-  return { hash, receipt, ok: exec === "FINISHED_WITH_RETURN" };
+  const settlement = settlementOutcome(receipt);
+  return { hash, receipt, ok: settlement.ok, settlement };
 }
 
 export const createBounty = (

@@ -97,9 +97,11 @@ async function run(el: HTMLElement, label: string, fn: (cb: (h: string) => void)
   el.className = "status";
   el.innerHTML = `${label}… waiting for signature`;
   try {
-    const r = await fn((h) => (el.innerHTML = `${label}… tx ${txLink(h)} sent, waiting for validator consensus (can take a few minutes)`));
+    const r = await fn((h) => (el.innerHTML = `${label}… tx ${txLink(h)} sent, waiting for validator consensus and finalization (can take several minutes)`));
     el.className = `status ${r.ok ? "ok" : "err"}`;
-    el.innerHTML = `${r.ok ? "Done" : "Contract rejected it"} — tx ${txLink(r.hash)}${r.ok ? "" : " (see explorer for the error)"}`;
+    el.innerHTML = r.ok
+      ? `Finalized — validators agreed (${esc(r.settlement.consensus)}) — tx ${txLink(r.hash)}`
+      : `Not settled: ${esc(r.settlement.reason)} — tx ${txLink(r.hash)} (see explorer)`;
   } catch (e) {
     el.className = "status err";
     el.textContent = String((e as Error)?.message ?? e).slice(0, 300);
@@ -140,7 +142,11 @@ async function loadBounties() {
   const winning = await Promise.all(
     shown.map((b) => (b.status === "paid" && b.winner ? E.getAttempt(reader, b.id, b.winner).catch(() => null) : null)),
   );
-  box.innerHTML = shown.map((b, i) => card(b, attempts[i], winning[i], now)).join("");
+  // Per-worker claim tokens for open bounties (null if the deployed contract predates get_claim_token).
+  const tokens = await Promise.all(
+    shown.map((b) => (me && b.status === "open" ? E.getClaimToken(reader, b.id, me).catch(() => null) : null)),
+  );
+  box.innerHTML = shown.map((b, i) => card(b, attempts[i], winning[i], now, tokens[i])).join("");
   shown.forEach((b) => {
     const sub = document.getElementById(`sub-${b.id}`);
     if (sub)
@@ -154,7 +160,7 @@ async function loadBounties() {
   });
 }
 
-function card(b: E.Bounty, att: E.Attempt | null, win: E.Attempt | null, now: number) {
+function card(b: E.Bounty, att: E.Attempt | null, win: E.Attempt | null, now: number, token: string | null = null) {
   const expired = b.status === "open" && now > b.deadline;
   const pill = expired ? `<span class="pill expired">expired</span>` : `<span class="pill ${b.status}">${b.status}</span>`;
   const mine = !!att?.last_judgement;
@@ -170,7 +176,8 @@ function card(b: E.Bounty, att: E.Attempt | null, win: E.Attempt | null, now: nu
   if (b.status === "open" && !expired && me && !isPoster) {
     const left = b.max_attempts - (att?.used ?? 0);
     actions = left > 0
-      ? `<div class="submit-row"><input id="url-${b.id}" placeholder="https://link-to-your-work" />
+      ? `${token ? `<div class="small">Put your claim token on the page you submit (it must appear verbatim, or the submission is rejected): <span class="mono">${esc(token)}</span></div>` : ""}
+         <div class="submit-row"><input id="url-${b.id}" placeholder="https://link-to-your-work" />
          <button id="sub-${b.id}">Submit &amp; evaluate</button></div>
          <span class="small">${left} of ${b.max_attempts} attempts left for you</span>`
       : `<span class="small">You have used all ${b.max_attempts} attempts.</span>`;
